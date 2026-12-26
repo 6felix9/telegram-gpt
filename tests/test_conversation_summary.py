@@ -349,26 +349,18 @@ def test_plan_flattens_block_list_summary_content():
     assert plan.record.summary_text == "block summary"
 
 
-def test_create_summary_excludes_prior_summary_messages():
+def test_create_summary_without_prior_summary_has_no_previous_section():
     model = _FakeModel(["new summary"])
     compactor = _compactor(model, trigger_tokens=10, max_summary_output=4)
-    messages = [
-        HumanMessage(content=f"{SUMMARY_HEADING}\n\nOld summary details"),
-        HumanMessage(content="New conversation topic"),
-    ]
 
-    summary = compactor.create_summary(messages)
+    compactor.create_summary([HumanMessage(content="New conversation topic")])
 
-    assert summary == "new summary"
-    assert len(model.calls) == 1
-    prompt = model.calls[0]
-    assert "Old summary details" not in prompt
-    assert SUMMARY_HEADING not in prompt
-    assert "New conversation topic" in prompt
+    assert "previous_summary" not in model.calls[0]
+    assert "New conversation topic" in model.calls[0]
 
 
-def test_plan_excludes_previous_summary_from_summary_prompt():
-    model = _FakeModel(["independent summary"])
+def test_plan_merges_previous_summary_outside_the_transcript():
+    model = _FakeModel(["merged summary"])
     compactor = _compactor(model, trigger_tokens=100, max_summary_output=40)
     messages = [
         HumanMessage(content=f"{SUMMARY_HEADING}\n\nPrior summary of facts"),
@@ -380,11 +372,33 @@ def test_plan_excludes_previous_summary_from_summary_prompt():
 
     assert isinstance(plan, CompactionPlan)
     assert len(model.calls) == 1
-    prompt = model.calls[0]
-    assert "Prior summary of facts" not in prompt
-    assert SUMMARY_HEADING not in prompt
-    assert "new question" in prompt
-    assert "new answer" in prompt
+    previous, transcript = model.calls[0].split("</previous_summary>")
+    assert "<previous_summary>\nPrior summary of facts\n" in previous
+    assert "Prior summary of facts" not in transcript
+    assert SUMMARY_HEADING not in model.calls[0]
+    assert "new question" in transcript
+    assert "new answer" in transcript
+    # The merged summary is the only one left in state.
+    assert [m.content for m in plan.messages if SUMMARY_HEADING in str(m.content)] == [
+        f"{SUMMARY_HEADING}\n\nmerged summary"
+    ]
+
+
+def test_fact_reaches_the_model_on_every_later_compaction():
+    """Regression: each summary used to replace the last one unread, so a fact
+    was lost at the second compaction."""
+
+    class Copying:
+        def invoke(self, prompt):
+            found = "PEANUTS" in prompt
+            return AIMessage(content="allergic to PEANUTS" if found else "nothing known")
+
+    compactor = _compactor(Copying(), trigger_tokens=100, max_summary_output=40)
+    messages = [HumanMessage(content="I am allergic to PEANUTS")]
+    for _ in range(4):
+        messages = messages + [HumanMessage(content=_big("filler")) for _ in range(3)]
+        messages = compactor.plan("chat-1", messages).messages
+        assert "PEANUTS" in messages[0].content
 
 
 def test_plan_returns_none_if_only_summary_messages_present():

@@ -49,3 +49,6 @@ proportion to LongMemEval-S's question types. The trial uses five dev questions.
 Answers are graded with LongMemEval's own prompts, shuffled and without the
 model or setup name. The judge is Claude Sonnet, not the GPT-4o judge used in
 the paper, so scores should not be compared directly with published ones.
+
+The committed `trial` results predate the fix that carries the previous summary
+into each new one, so their summary setups measure the older behaviour.
