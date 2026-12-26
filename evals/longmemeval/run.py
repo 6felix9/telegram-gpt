@@ -115,8 +115,9 @@ class Bench:
         assert tools.build_tools(config, self.db)[-1].name == "search_messages"
         agent_module.build_tools = lambda cfg, db=None, **_: (
             [build_message_search_tool(db)] if cfg.MESSAGE_SEARCH_ENABLED else [])
-        # SoCLaaS allows 90 requests/min per key, shared by both models.
-        self.limiter = InMemoryRateLimiter(requests_per_second=args.rpm / 60, max_bucket_size=5)
+        # Per key, shared by both models. The limit differs from the docs: check
+        # GET https://soclaas-portal.comp.nus.edu.sg/api-key/budget.
+        self.limiter = InMemoryRateLimiter(requests_per_second=args.rpm / 60, max_bucket_size=1)
         self.out = HERE / "results" / args.name
         (self.out / "state").mkdir(parents=True, exist_ok=True)
         self.answers = self.out / "answers.jsonl"
@@ -156,7 +157,7 @@ class Bench:
         effort, headroom = SUMMARY_REASONING.get(name, ("none", 0)) if summary else ("low", 0)
         return ChatOpenAI(
             model=name, api_key=os.environ["SOCLAAS_API_KEY"],
-            base_url=os.environ["SOCLAAS_BASE_URL"], timeout=240, max_retries=4,
+            base_url=os.environ["SOCLAAS_BASE_URL"], timeout=240, max_retries=10,
             rate_limiter=self.limiter, callbacks=[Usage()],
             max_tokens=(self.config.MAX_SUMMARY_OUTPUT if summary else self.config.MAX_OUTPUT_TOKENS) + headroom,
             reasoning_effort=effort,
@@ -286,8 +287,8 @@ def main():
     p.add_argument("--split", choices=("trial", "dev", "test"), required=True)
     p.add_argument("--models", nargs="+", default=list(MODELS))
     p.add_argument("--setups", nargs="+", choices=SETUPS, default=list(SETUPS))
-    p.add_argument("--parallel", type=int, default=24)
-    p.add_argument("--rpm", type=int, default=80)
+    p.add_argument("--parallel", type=int, default=9)
+    p.add_argument("--rpm", type=int, default=27)
     args = p.parse_args()
     chosen = json.loads((HERE / "questions.json").read_text())[args.split]
     ids = set(chosen if isinstance(chosen, list) else [q for v in chosen.values() for q in v])
