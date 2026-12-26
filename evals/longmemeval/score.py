@@ -16,7 +16,7 @@ from pathlib import Path
 from prepare import DATA, kind
 
 HERE = Path(__file__).resolve().parent
-BATCH = 40
+BATCH = 50
 
 # Grading prompts copied from LongMemEval's src/evaluation/evaluate_qa.py
 # (MIT licence, https://github.com/xiaowu0162/LongMemEval).
