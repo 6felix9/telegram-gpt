@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -253,6 +254,8 @@ class Bench:
 
     async def main(self, args, items):
         self.failed = 0
+        # Nearly all time is spent waiting on the model, in threads.
+        asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(args.parallel * 2))
         gate = asyncio.Semaphore(args.parallel)
         await asyncio.gather(*[self.question(m, args.setups, i, gate) for i in items for m in args.models])
         total = len(items) * len(args.models) * len(args.setups)
@@ -267,7 +270,7 @@ def main():
     p.add_argument("--split", choices=("trial", "dev", "test"), required=True)
     p.add_argument("--models", nargs="+", default=list(MODELS))
     p.add_argument("--setups", nargs="+", choices=SETUPS, default=list(SETUPS))
-    p.add_argument("--parallel", type=int, default=10)
+    p.add_argument("--parallel", type=int, default=24)
     p.add_argument("--rpm", type=int, default=80)
     args = p.parse_args()
     chosen = json.loads((HERE / "questions.json").read_text())[args.split]
