@@ -10,7 +10,8 @@ Every setup gets the same histories, questions and model. Only the memory differ
 |---|---|
 | `full_history` | every message |
 | `recent_only` | the newest messages that fit the bot's normal context limit; no summary |
-| `rolling_summary` | the bot as it is: messages go through its real compaction |
+| `old_summary` | the bot before the summary fix: each summary replaces the last one unread |
+| `rolling_summary` | the bot with the fix: messages go through its real compaction |
 | `summary_search` | the same, plus the `search_messages` tool |
 
 ## Running it

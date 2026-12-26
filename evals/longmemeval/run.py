@@ -26,7 +26,9 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MODELS = ("deepseek-v4.1-flash", "muse-glimmer-1.5")
-SETUPS = ("full_history", "recent_only", "rolling_summary", "summary_search")
+SETUPS = ("full_history", "recent_only", "old_summary", "rolling_summary", "summary_search")
+# Setups that share work run one after another; the groups run in parallel.
+GROUPS = (("full_history", "recent_only"), ("old_summary",), ("rolling_summary", "summary_search"))
 SGT = timezone(timedelta(hours=8))
 NEVER = 10**9
 # Muse cannot turn reasoning off, and reasoning counts against the output cap,
@@ -82,6 +84,15 @@ def flatten(item):
         for date, session in sessions
         for i, turn in enumerate(session) if turn["content"].strip()
     ]
+
+
+def forget_previous_summary(compactor):
+    """The bot's behaviour from #68 until the fix: each summary covers only the
+    messages since the last one, which it replaces unread."""
+    from token_budget import _is_summary_message
+    create = compactor.create_summary
+    compactor.create_summary = lambda messages: create(
+        [m for m in messages if not _is_summary_message(m)])
 
 
 class Bench:
@@ -167,6 +178,8 @@ class Bench:
         bot = self.am.Agent(SimpleNamespace(**cfg), prompts, InMemorySaver(), "gpt-5.4-mini",
                             summary_model=self.model(model_name, summary_usage, summary=True), db=self.db)
         bot._compile(self.model(model_name, usage))
+        if setup == "old_summary":
+            forget_previous_summary(bot._compactor)
         bot._record_summary = bot._compactor.on_summary = lambda record: None
         return bot
 
@@ -178,17 +191,18 @@ class Bench:
         return [HumanMessage(f"[{date}] {text}") if role == "user" else AIMessage(text)
                 for _, date, role, text in turns]
 
-    async def summarised_state(self, model, item, turns):
+    async def summarised_state(self, model, item, turns, setup):
         """Feed the history one message at a time through the bot's own
         append_context_message, so its real compaction runs. Cached, because
         rolling_summary and summary_search start from the same state."""
         from langchain_core.messages import messages_from_dict, messages_to_dict
         qid = item["question_id"]
-        cache = self.out / "state" / f"{model}__{qid}.json"
+        prefix = "old__" if setup == "old_summary" else ""
+        cache = self.out / "state" / f"{prefix}{model}__{qid}.json"
         if not cache.exists():
             usage: Counter = Counter()
-            thread, started = f"{model}/{qid}", time.time()
-            bot = self.agent(model, Counter(), usage, "rolling_summary")
+            thread, started = f"{prefix}{model}/{qid}", time.time()
+            bot = self.agent(model, Counter(), usage, setup)
             for message in self.messages(turns):
                 await bot.append_context_message(thread, message)
                 if self.append_failures:
@@ -216,8 +230,8 @@ class Bench:
         if (model, setup, qid) in self.done:
             return
         info = {}
-        if setup in ("rolling_summary", "summary_search"):
-            history, info = await self.summarised_state(model, item, turns)
+        if setup not in ("full_history", "recent_only"):
+            history, info = await self.summarised_state(model, item, turns, setup)
         else:
             history = self.messages(turns)
         thread = f"{model}/{qid}/{setup}"
@@ -257,7 +271,9 @@ class Bench:
         # Nearly all time is spent waiting on the model, in threads.
         asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(args.parallel * 2))
         gate = asyncio.Semaphore(args.parallel)
-        await asyncio.gather(*[self.question(m, args.setups, i, gate) for i in items for m in args.models])
+        await asyncio.gather(*[
+            self.question(m, [s for s in group if s in args.setups], i, gate)
+            for i in items for m in args.models for group in GROUPS])
         total = len(items) * len(args.models) * len(args.setups)
         print(f"done: {len(self.rows())} answers saved, {self.failed} of {total} failed; "
               "rerun the same command to retry failures")
