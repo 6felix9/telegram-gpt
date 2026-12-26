@@ -411,3 +411,29 @@ def test_find_duplicate_schedule_matches_a_one_shot_on_its_time_too():
     assert "cron IS NULL" in sql
     assert "next_run_at = %s" in sql
     assert params == ("123", "Take medicine.", when)
+
+
+def test_search_messages_is_parameterised_and_chat_scoped():
+    manager, conn = _fake_manager(results=[[]])
+    repo = MessageRepository(manager)
+
+    assert repo.search_messages(123, "x'; DROP TABLE messages; --", exclude_id=5) == []
+
+    sql, params = conn.executed[0]
+    assert "WHERE chat_id = %s" in sql
+    assert "DROP TABLE" not in sql
+    assert "timestamp >=" not in sql and "timestamp <" not in sql
+    assert params == ["x'; DROP TABLE messages; --", "123", 5, 10]
+
+
+def test_search_messages_adds_date_bounds():
+    manager, conn = _fake_manager(results=[[{"content": "hi"}]])
+    repo = MessageRepository(manager)
+    since, before = datetime(2026, 1, 1), datetime(2026, 2, 1)
+
+    rows = repo.search_messages("1", "hi", since=since, before=before, limit=3)
+
+    assert rows == [{"content": "hi"}]
+    sql, params = conn.executed[0]
+    assert "timestamp >= %s" in sql and "timestamp < %s" in sql
+    assert params == ["hi", "1", None, since, before, 3]

@@ -103,7 +103,7 @@ class RequestProcessor:
         try:
             async with typing_action(bot, chat_id):
                 content, token_count, human_message = await build_payload()
-                db.add_message(
+                message_row_id = db.add_message(
                     chat_id=chat_id, role="user", content=content,
                     user_id=user_id, message_id=telegram_message_id,
                     token_count=token_count,
@@ -113,6 +113,7 @@ class RequestProcessor:
                 response = await agent.run(
                     chat_id, human_message, is_group,
                     reply_context=reply_context, user_id=user_id,
+                    message_row_id=message_row_id,
                 )
                 db.add_message(
                     chat_id=chat_id, role="assistant", content=response,

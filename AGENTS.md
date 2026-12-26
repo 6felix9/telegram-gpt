@@ -32,7 +32,7 @@ The bot is no longer "OpenAI only". `agent.py` routes requests by model name to 
 6. `prompt_builder.py` builds system prompts (persona, generated tool section, conventions), the per-call `## Current context` message, and normalizes message payloads for the agent.
 7. The checkpointer (`PostgresSaver`, keyed by chat_id thread) persists conversation state as a rolling summary plus at most the last exchange. Compaction is the sole bound on active checkpoint state. Token counting and model-input trimming remain separate.
 8. `cache.py` provides a small TTL cache used by the database layer.
-9. `tools.py` builds the agent's tools: a web search tool always named `web_search` (Tavily when `TAVILY_API_KEY` is set, else a DuckDuckGo fallback — both wrapped to a single `query` argument) and a page-fetch tool, wired into the agent via `create_agent`.
+9. `tools.py` builds the agent's tools: a web search tool always named `web_search` (Tavily when `TAVILY_API_KEY` is set, else a DuckDuckGo fallback — both wrapped to a single `query` argument) and a page-fetch tool, wired into the agent via `create_agent`. With `MESSAGE_SEARCH_ENABLED` set, it also registers `search_messages` (`message_search.py`): keyword full-text search over the current chat's `messages` rows, with dates in Asia/Singapore.
 10. `conversation_summary.py` owns pure compaction logic: the summary prompt, historical image sanitization, summary validation, keep-suffix selection, and `ConversationCompactor.plan()`. It holds no graph reference — `agent.Agent` owns checkpoint access and the fail-open boundary.
 
 ### Provider / API Routing
@@ -279,6 +279,7 @@ Relevant environment variables:
 - `MESSAGE_RETENTION_DAYS`
 - `IMAGE_RETENTION_DAYS`
 - `SCHEDULER_ENABLED`
+- `MESSAGE_SEARCH_ENABLED`
 - `TRANSCRIPTION_MODEL`
 - `MAX_VOICE_DURATION_SECONDS`
 - `TAVILY_API_KEY`

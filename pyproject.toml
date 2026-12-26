@@ -18,4 +18,5 @@ files = [
     "app_factory.py",
     "scheduling.py",
     "scheduler.py",
+    "message_search.py",
 ]

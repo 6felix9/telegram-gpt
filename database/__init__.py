@@ -39,6 +39,9 @@ class Database:
     def update_message_content(self, *args, **kwargs) -> bool:
         return self._messages.update_message_content(*args, **kwargs)
 
+    def search_messages(self, *args, **kwargs) -> list[dict]:
+        return self._messages.search_messages(*args, **kwargs)
+
     def get_stats(self, chat_id: str) -> dict:
         return self._messages.get_stats(chat_id)
 

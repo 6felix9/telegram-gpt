@@ -135,6 +135,52 @@ class MessageRepository:
                 "last_message": "N/A",
             }
 
+    def search_messages(
+        self,
+        chat_id: str,
+        query: str,
+        since: datetime | None = None,
+        before: datetime | None = None,
+        exclude_id: int | None = None,
+        limit: int = 10,
+    ) -> list[dict]:
+        """Full-text search of one chat's messages, best match first.
+
+        A message matching any query word is eligible. `since` (inclusive) and
+        `before` (exclusive) are naive UTC, like the stored timestamps.
+        `exclude_id` omits one row, normally the message asking the question.
+        """
+        filters = ""
+        params: list[object] = [query, str(chat_id), exclude_id]
+        if since is not None:
+            filters += " AND timestamp >= %s"
+            params.append(since)
+        if before is not None:
+            filters += " AND timestamp < %s"
+            params.append(before)
+        params.append(limit)
+
+        with self._conn.connection() as conn:
+            with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                # plainto_tsquery ANDs the words; swapping in OR lets partial
+                # matches through and leaves ts_rank to order them.
+                cur.execute(
+                    f"""
+                    SELECT role, content, timestamp, sender_name
+                    FROM messages,
+                         (SELECT replace(plainto_tsquery('english', %s)::text,
+                                         ' & ', ' | ')::tsquery AS tsq) AS search
+                    WHERE chat_id = %s
+                      AND id IS DISTINCT FROM %s
+                      AND to_tsvector('english', content) @@ search.tsq{filters}
+                    ORDER BY ts_rank(to_tsvector('english', content), search.tsq) DESC,
+                             timestamp DESC, id DESC
+                    LIMIT %s
+                    """,
+                    params,
+                )
+                return [dict(row) for row in cur.fetchall()]
+
     def delete_messages_older_than(self, days: int) -> int:
         """Delete `messages` rows older than `days`, across all chats.
         Returns the number of rows deleted.

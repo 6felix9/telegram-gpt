@@ -102,7 +102,8 @@ def build_tools(config, db=None) -> list:
     """Assemble the agent's tool set based on configuration.
 
     When db is provided, includes the get_image retrieval tool, plus the
-    schedule tools when SCHEDULER_ENABLED is set."""
+    schedule tools when SCHEDULER_ENABLED is set and search_messages when
+    MESSAGE_SEARCH_ENABLED is set."""
     if web_search_backend(config) == "tavily":
         search = _tavily_search_tool(config)
     else:
@@ -115,4 +116,7 @@ def build_tools(config, db=None) -> list:
         built.append(build_image_tool(db))
         if config.SCHEDULER_ENABLED:
             built.extend(build_schedule_tools(db))
+        if config.MESSAGE_SEARCH_ENABLED:
+            from message_search import build_message_search_tool
+            built.append(build_message_search_tool(db))
     return built

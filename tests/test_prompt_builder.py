@@ -61,7 +61,7 @@ def test_tools_section_renders_bound_tools_with_usage():
     out = _pb().build_system_prompt(
         is_group=False,
         tool_names=[
-            "web_search", "fetch_url", "get_image",
+            "web_search", "fetch_url", "get_image", "search_messages",
             "schedule_prompt", "list_schedules", "cancel_schedule",
         ],
     )

@@ -25,6 +25,9 @@ TOOL_USAGE = {
         "view an image shared earlier as [image #N], when the marker's text "
         "description is not enough."
     ),
+    "search_messages": (
+        "look up something said earlier in this chat that is no longer in context."
+    ),
     "schedule_prompt": (
         "creating a recurring or one-time reminder/prompt someone explicitly "
         "asked for."
