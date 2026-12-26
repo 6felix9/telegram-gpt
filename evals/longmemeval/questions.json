@@ -1,0 +1,161 @@
+{
+ "test": {
+  "abstention": [
+   "60bf93ed_abs",
+   "6aeb4375_abs",
+   "88432d0a_abs",
+   "gpt4_70e84552_abs",
+   "19b5f2b3_abs",
+   "6456829e_abs"
+  ],
+  "knowledge-update": [
+   "59524333",
+   "72e3ee87",
+   "41698283",
+   "d7c942c3",
+   "dfde3500",
+   "ba61f0b9",
+   "c6853660",
+   "a2f3aa27",
+   "0977f2af",
+   "ed4ddc30",
+   "4b24c848",
+   "6aeb4375",
+   "c7dc5443",
+   "1cea1afa",
+   "031748ae"
+  ],
+  "multi-session": [
+   "c18a7dc8",
+   "60036106",
+   "c2ac3c61",
+   "0a995998",
+   "efc3f7c2",
+   "55241a1f",
+   "dd2973ad",
+   "85fa3a3f",
+   "6c49646a",
+   "ef9cf60a",
+   "7405e8b1",
+   "6d550036",
+   "1f2b8d4f",
+   "d23cf73b",
+   "f0e564bc",
+   "5025383b",
+   "gpt4_2f91af09",
+   "ef66a6e5",
+   "cc06de0d",
+   "09ba9854",
+   "gpt4_59c863d7",
+   "d905b33f",
+   "eeda8a6d",
+   "2b8f3739"
+  ],
+  "single-session-assistant": [
+   "71a3fd6b",
+   "fea54f57",
+   "e9327a54",
+   "3e321797",
+   "1b9b7252",
+   "1903aded",
+   "1d4da289",
+   "6ae235be",
+   "65240037",
+   "28bcfaac",
+   "51b23612"
+  ],
+  "single-session-preference": [
+   "35a27287",
+   "95228167",
+   "1c0ddc50",
+   "d6233ab6",
+   "0edc2aef",
+   "0a34ad58"
+  ],
+  "single-session-user": [
+   "37d43f65",
+   "0862e8bf",
+   "5d3d2817",
+   "c8c3f81d",
+   "e47becba",
+   "8a137a7f",
+   "c960da58",
+   "8550ddae",
+   "faba32e5",
+   "ccb36322",
+   "58ef2f1c",
+   "76d63226",
+   "25e5aa4f"
+  ],
+  "temporal-reasoning": [
+   "gpt4_1d4ab0c9",
+   "gpt4_6dc9b45b",
+   "bbf86515",
+   "gpt4_9a159967",
+   "gpt4_1d80365e",
+   "gpt4_1e4a8aec",
+   "gpt4_a2d1d1f6",
+   "gpt4_f420262c",
+   "gpt4_ec93e27f",
+   "gpt4_7a0daae1",
+   "8077ef71",
+   "gpt4_213fd887",
+   "gpt4_e072b769",
+   "f0853d11",
+   "c9f37c46",
+   "eac54adc",
+   "gpt4_f420262d",
+   "gpt4_f49edff3",
+   "gpt4_e061b84g",
+   "gpt4_b4a80587",
+   "0bc8ad93",
+   "gpt4_2d58bcd6",
+   "gpt4_4edbafa2",
+   "gpt4_98f46fc6",
+   "b29f3365"
+  ]
+ },
+ "dev": {
+  "abstention": [
+   "031748ae_abs"
+  ],
+  "knowledge-update": [
+   "5c40ec5b",
+   "4d6b87c8",
+   "dad224aa"
+  ],
+  "multi-session": [
+   "8e91e7d9",
+   "61f8c8f8",
+   "d3ab962e",
+   "0ea62687",
+   "3fe836c9"
+  ],
+  "single-session-assistant": [
+   "4c36ccef",
+   "dc439ea3"
+  ],
+  "single-session-preference": [
+   "06878be2"
+  ],
+  "single-session-user": [
+   "3f1e9474",
+   "3d86fd0a",
+   "8ebdbe50"
+  ],
+  "temporal-reasoning": [
+   "gpt4_68e94288",
+   "gpt4_7de946e7",
+   "0bc8ad92",
+   "gpt4_74aed68e",
+   "08f4fc43"
+  ]
+ },
+ "trial": [
+  "3f1e9474",
+  "4c36ccef",
+  "8e91e7d9",
+  "gpt4_68e94288",
+  "5c40ec5b"
+ ]
+}
