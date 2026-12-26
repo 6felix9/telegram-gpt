@@ -52,16 +52,20 @@ def test_to_lc_human_message_sets_id_when_provided():
     assert msg.id == "abc-123"
 
 
-def test_to_lc_human_message_no_id_by_default():
-    msg = _pb().to_lc_human_message(text="hi")
-    assert msg.id is None
+def test_to_lc_human_message_has_no_shared_id_by_default():
+    # Newer langchain-core assigns a generated id; older versions leave None.
+    # Either way, two messages must never share one, or the second would
+    # overwrite the first in the checkpoint.
+    first = _pb().to_lc_human_message(text="hi")
+    second = _pb().to_lc_human_message(text="hi")
+    assert first.id is None or first.id != second.id
 
 
 def test_tools_section_renders_bound_tools_with_usage():
     out = _pb().build_system_prompt(
         is_group=False,
         tool_names=[
-            "web_search", "fetch_url", "get_image",
+            "web_search", "fetch_url", "get_image", "search_messages",
             "schedule_prompt", "list_schedules", "cancel_schedule",
         ],
     )

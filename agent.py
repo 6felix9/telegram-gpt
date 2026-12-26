@@ -225,6 +225,8 @@ class AgentContext:
     reply_context: tuple[str, str] | None = None
     thread_id: str = "unknown"
     user_id: int | None = None
+    # `messages` row of the message being answered, so search can skip it.
+    message_row_id: int | None = None
 
 
 def _tool_names(tools) -> list[str]:
@@ -434,7 +436,7 @@ class Agent:
             )
 
     async def run(self, chat_id, human_message, is_group, reply_context=None,
-                  user_id=None) -> str:
+                  user_id=None, message_row_id=None) -> str:
         if self._graph is None:
             raise CompletionError(
                 f"❌ {PROVIDER_LABEL[self._provider]} API key is not set. "
@@ -451,6 +453,7 @@ class Agent:
                 reply_context=reply_context,
                 thread_id=str(chat_id),
                 user_id=user_id,
+                message_row_id=message_row_id,
             )
             empty_reply_ids: list[str] = []
             try:

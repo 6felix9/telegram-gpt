@@ -96,6 +96,10 @@ class Config:
     # "true" to re-enable once the runner stops polling on a fixed interval.
     SCHEDULER_ENABLED = os.getenv("SCHEDULER_ENABLED", "").strip().lower() == "true"
 
+    # search_messages agent tool (keyword search over the chat's stored
+    # messages). Off by default; set to "true" to enable.
+    MESSAGE_SEARCH_ENABLED = os.getenv("MESSAGE_SEARCH_ENABLED", "").strip().lower() == "true"
+
     # Logging
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 

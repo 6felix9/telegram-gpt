@@ -5,15 +5,18 @@ import tools
 class _CfgTavily:
     TAVILY_API_KEY = "tvly-x"
     SCHEDULER_ENABLED = False
+    MESSAGE_SEARCH_ENABLED = False
 
 
 class _CfgNoKey:
     TAVILY_API_KEY = ""
     SCHEDULER_ENABLED = False
+    MESSAGE_SEARCH_ENABLED = False
 
 
 class _CfgScheduler(_CfgNoKey):
     SCHEDULER_ENABLED = True
+    MESSAGE_SEARCH_ENABLED = False
 
 
 def test_backend_selection():
@@ -73,3 +76,16 @@ def test_build_tools_omits_schedule_tools_when_scheduler_disabled():
 def test_build_tools_omits_schedule_tools_without_db():
     names = {t.name for t in tools.build_tools(_CfgScheduler, db=None)}
     assert "schedule_prompt" not in names
+
+
+class _CfgSearch(_CfgNoKey):
+    MESSAGE_SEARCH_ENABLED = True
+
+
+def test_build_tools_includes_message_search_only_when_enabled_and_db_present():
+    def names(cfg, db):
+        return {t.name for t in tools.build_tools(cfg, db=db)}
+
+    assert "search_messages" in names(_CfgSearch, object())
+    assert "search_messages" not in names(_CfgNoKey, object())
+    assert "search_messages" not in names(_CfgSearch, None)
