@@ -1,5 +1,4 @@
 data/
 .venv/
-results/*/state/
-results/*/judge/
+results/
 __pycache__/
